@@ -1,4 +1,3 @@
-
 import streamlit as st
 import numpy as np
 import pickle
@@ -10,7 +9,7 @@ scaler = pickle.load(open("scaler.pkl", "rb"))
 st.title("🫀 Heart Attack Risk Predictor")
 st.write("This app predicts your risk of a heart attack and advises whether to visit a hospital.")
 
-# Example input fields
+# Input fields
 age = st.number_input("Age", 20, 100, 30)
 sex = st.selectbox("Sex", ["Male", "Female"])
 cp = st.selectbox("Chest Pain Type", [0, 1, 2, 3])
@@ -28,16 +27,19 @@ thal = st.selectbox("Thalassemia", [0, 1, 2, 3])
 # Convert sex to binary
 sex = 1 if sex == "Male" else 0
 
+# Create input array
 input_data = np.array([[age, sex, cp, trestbps, chol, fbs, restecg,
                         thalach, exang, oldpeak, slope, ca, thal]])
 
+# Scale and predict
 input_scaled = scaler.transform(input_data)
 prediction = model.predict_proba(input_scaled)[0][1]
 
+# Output result
 st.subheader("Prediction Result:")
-if prediction > 0.75:
-    st.error(f"⚠️ High risk of heart attack ({prediction:.2f}). Visit the hospital immediately.")
-elif prediction > 0.4:
-    st.warning(f"🟠 Moderate risk ({prediction:.2f}). Consider consulting a doctor.")
+if prediction > 0.85:
+    st.error(f"🚨 High risk of heart attack ({prediction:.2f}). Visit the hospital immediately.")
+elif prediction > 0.6:
+    st.warning(f"⚠️ Moderate risk ({prediction:.2f}). Consider consulting a doctor.")
 else:
-    st.success(f"🟢 Low risk ({prediction:.2f}). Keep maintaining a healthy lifestyle.")
+    st.success(f"✅ Low risk ({prediction:.2f}). Keep maintaining a healthy lifestyle.")
